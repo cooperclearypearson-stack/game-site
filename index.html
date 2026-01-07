@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <title>Mini Game Hub</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      text-align: center;
+    }
+    h1 {
+      margin: 20px 0;
+    }
+    .menu button {
+      display: block;
+      margin: 10px auto;
+      padding: 15px 25px;
+      font-size: 18px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      width: 260px;
+    }
+    .menu button:hover { opacity: 0.9; }
+    canvas {
+      background: #fff;
+      display: none;
+      margin: 20px auto;
+      border-radius: 16px;
+    }
+    .back {
+      display: none;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>🎮 Mini Game Hub</h1>
+
+<div class="menu" id="menu">
+  <button onclick="startSnow()">🏂 Snow Runner</button>
+  <button onclick="startArchers()">🏹 Stick Archers</button>
+  <button onclick="startBasketball()">🏀 Street Basketball</button>
+</div>
+
+<button class="back" id="backBtn" onclick="backToMenu()">⬅ Back to Menu</button>
+
+<canvas id="snow" width="400" height="600"></canvas>
+<canvas id="archers" width="400" height="600"></canvas>
+<canvas id="basketball" width="400" height="600"></canvas>
+
+<script>
+/* ---------- MENU ---------- */
+const menu = document.getElementById('menu');
+const backBtn = document.getElementById('backBtn');
+const canvases = document.querySelectorAll('canvas');
+
+function hideAll() {
+  canvases.forEach(c => c.style.display = 'none');
+  menu.style.display = 'none';
+  backBtn.style.display = 'block';
+}
+
+function backToMenu() {
+  canvases.forEach(c => c.style.display = 'none');
+  menu.style.display = 'block';
+  backBtn.style.display = 'none';
+}
+
+/* ---------- SNOW RUNNER ---------- */
+const snow = document.getElementById('snow');
+const sctx = snow.getContext('2d');
+let sPlayer, sObs, sSpeed, sScore, sOver;
+
+function startSnow() {
+  hideAll(); snow.style.display = 'block';
+  sPlayer = { x: 200, y: 500, r: 20 };
+  sObs = [];
+  sSpeed = 3;
+  sScore = 0;
+  sOver = false;
+}
+
+document.addEventListener('keydown', e => {
+  if (snow.style.display !== 'block') return;
+  if (e.key === 'ArrowLeft') sPlayer.x -= 20;
+  if (e.key === 'ArrowRight') sPlayer.x += 20;
+});
+
+setInterval(() => {
+  if (snow.style.display === 'block')
+    sObs.push({ x: Math.random()*360+20, y:-20, r:20 });
+}, 900);
+
+function snowLoop() {
+  if (snow.style.display !== 'block') return requestAnimationFrame(snowLoop);
+  sctx.clearRect(0,0,400,600);
+  sctx.fillStyle='red';
+  sctx.beginPath(); sctx.arc(sPlayer.x,sPlayer.y,sPlayer.r,0,Math.PI*2); sctx.fill();
+
+  sctx.fillStyle='green';
+  sObs.forEach(o=>{
+    o.y+=sSpeed;
+    sctx.beginPath(); sctx.arc(o.x,o.y,o.r,0,Math.PI*2); sctx.fill();
+    let d=Math.hypot(o.x-sPlayer.x,o.y-sPlayer.y);
+    if(d<o.r+sPlayer.r) sOver=true;
+  });
+  sObs=sObs.filter(o=>o.y<620);
+  sSpeed+=0.001; sScore++;
+  sctx.fillStyle='#000'; sctx.fillText('Score: '+sScore,10,20);
+  if(sOver){ sctx.fillText('Game Over',150,300); }
+  requestAnimationFrame(snowLoop);
+}
+snowLoop();
+
+/* ---------- ARCHERS ---------- */
+const arch = document.getElementById('archers');
+const actx = arch.getContext('2d');
+let arrowY;
+
+function startArchers() {
+  hideAll(); arch.style.display = 'block';
+  arrowY = 300;
+}
+
+function archersLoop() {
+  if (arch.style.display !== 'block') return requestAnimationFrame(archersLoop);
+  actx.clearRect(0,0,400,600);
+  actx.fillStyle='black';
+  actx.fillRect(50,300,10,60); // player
+  actx.fillRect(340,300,10,60); // enemy
+  actx.fillStyle='brown';
+  actx.fillRect(60,arrowY,280,4);
+  arrowY -= 0.3;
+  requestAnimationFrame(archersLoop);
+}
+archersLoop();
+
+/* ---------- BASKETBALL ---------- */
+const ball = document.getElementById('basketball');
+const bctx = ball.getContext('2d');
+let bx, by, vy;
+
+function startBasketball() {
+  hideAll(); ball.style.display = 'block';
+  bx=200; by=500; vy=-8;
+}
+
+ball.addEventListener('click',()=>{ if(ball.style.display==='block') vy=-8; });
+
+function basketLoop() {
+  if (ball.style.display !== 'block') return requestAnimationFrame(basketLoop);
+  bctx.clearRect(0,0,400,600);
+  bctx.strokeRect(150,80,100,10); // hoop
+  by+=vy; vy+=0.4;
+  if(by>500){by=500;vy=0;}
+  bctx.beginPath(); bctx.arc(bx,by,12,0,Math.PI*2); bctx.fill();
+  requestAnimationFrame(basketLoop);
+}
+basketLoop();
+</script>
+</body>
+</html>
